@@ -1,0 +1,73 @@
+mappings:
+  - match: "airflow.scheduler_heartbeat"
+    name: "airflow_scheduler_heartbeat_total"
+    help: "Airflow scheduler heartbeats emitted via StatsD."
+
+  - match: "airflow.dag_processing.total_parse_time"
+    name: "airflow_dag_processing_total_parse_time_seconds"
+    help: "Total time spent parsing DAG files in seconds."
+
+  - match: "airflow.dag_processing.last_duration.*"
+    name: "airflow_dag_processing_last_duration_seconds"
+    help: "Duration of last DAG file parse in seconds."
+    labels:
+      dag_file: "$1"
+
+  - match: "airflow.executor.open_slots"
+    name: "airflow_executor_open_slots"
+    help: "Number of open executor slots."
+
+  - match: "airflow.executor.queued_tasks"
+    name: "airflow_executor_queued_tasks"
+    help: "Number of queued tasks on the executor."
+
+  - match: "airflow.executor.running_tasks"
+    name: "airflow_executor_running_tasks"
+    help: "Number of running tasks on the executor."
+
+  - match: "airflow.ti.start.*.*"
+    name: "airflow_ti_start_total"
+    help: "Airflow task instance starts."
+    labels:
+      dag_id: "$1"
+      task_id: "$2"
+
+  - match: "airflow.ti.finish.*.*.*"
+    name: "airflow_ti_finish_total"
+    help: "Airflow task instance completions by final state."
+    labels:
+      dag_id: "$1"
+      task_id: "$2"
+      state: "$3"
+
+  - match: "airflow.dagrun.duration.success.*"
+    name: "airflow_dagrun_duration_success_ms"
+    help: "Succeeded DAG run duration in milliseconds."
+    labels:
+      dag_id: "$1"
+
+  - match: "airflow.dagrun.duration.failed.*"
+    name: "airflow_dagrun_duration_failed_ms"
+    help: "Failed DAG run duration in milliseconds."
+    labels:
+      dag_id: "$1"
+
+  - match: "airflow.dagrun.schedule_delay.*"
+    name: "airflow_dagrun_schedule_delay_ms"
+    help: "Scheduling delay before DAG run start in milliseconds."
+    labels:
+      dag_id: "$1"
+
+  - match: "^airflow\\.operator_successes_(.+)$"
+    match_type: regex
+    name: "airflow_operator_successes_total"
+    help: "Total operator task successes."
+    labels:
+      operator: "$1"
+
+  - match: "^airflow\\.operator_failures_(.+)$"
+    match_type: regex
+    name: "airflow_operator_failures_total"
+    help: "Total operator task failures."
+    labels:
+      operator: "$1"

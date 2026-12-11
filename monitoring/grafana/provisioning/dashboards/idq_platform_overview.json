@@ -1,0 +1,300 @@
+{
+  "uid": "idq-platform-overview",
+  "title": "IDQ Platform Overview",
+  "tags": ["idq", "prometheus", "airflow", "postgresql"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 100,
+      "type": "row",
+      "title": "System Health",
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0}
+    },
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "PostgreSQL Availability",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 1},
+      "targets": [{"refId": "A", "expr": "idq_postgres_up"}],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {"type": "value", "options": {"0": {"text": "DOWN", "color": "red"}, "1": {"text": "UP", "color": "green"}}}
+          ],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Airflow Availability",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 4, "w": 4, "x": 4, "y": 1},
+      "targets": [{"refId": "A", "expr": "idq_airflow_up"}],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {"type": "value", "options": {"0": {"text": "DOWN", "color": "red"}, "1": {"text": "UP", "color": "green"}}}
+          ],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Airflow Scheduler Health",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 4, "w": 4, "x": 8, "y": 1},
+      "targets": [{"refId": "A", "expr": "idq_airflow_scheduler_up"}],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {"type": "value", "options": {"0": {"text": "UNHEALTHY", "color": "red"}, "1": {"text": "HEALTHY", "color": "green"}}}
+          ],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Exporter Health",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 4, "w": 4, "x": 12, "y": 1},
+      "targets": [{"refId": "A", "expr": "up{job=\"metrics-exporter\"}"}],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {"type": "value", "options": {"0": {"text": "DOWN", "color": "red"}, "1": {"text": "UP", "color": "green"}}}
+          ],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "gauge",
+      "title": "Storage Free Capacity (%)",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 4, "w": 8, "x": 16, "y": 1},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(idq_storage_free_bytes / clamp_min(idq_storage_total_bytes, 1)) * 100",
+          "legendFormat": "Free %"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "red", "value": null},
+              {"color": "yellow", "value": 15},
+              {"color": "green", "value": 30}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 200,
+      "type": "row",
+      "title": "Pipeline Monitoring",
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 5}
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Configured Pipelines by State",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 6, "w": 6, "x": 0, "y": 6},
+      "targets": [{"refId": "A", "expr": "idq_pipelines_configured", "legendFormat": "{{state}}"}]
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Running / Queued Pipelines",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 6, "w": 4, "x": 6, "y": 6},
+      "targets": [{"refId": "A", "expr": "idq_pipeline_runs_in_progress", "legendFormat": "Active Runs"}]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Pipeline Run Outcomes",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 6, "w": 7, "x": 10, "y": 6},
+      "targets": [{"refId": "A", "expr": "idq_pipeline_runs_total", "legendFormat": "{{status}}"}]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Pipeline Execution Duration (p95 & Avg Seconds)",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 6, "w": 7, "x": 17, "y": 6},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, status) (idq_pipeline_run_duration_seconds_bucket))",
+          "legendFormat": "p95 {{status}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (status) (idq_pipeline_run_duration_seconds_sum) / clamp_min(sum by (status) (idq_pipeline_run_duration_seconds_count), 1)",
+          "legendFormat": "avg {{status}}"
+        }
+      ],
+      "fieldConfig": {"defaults": {"unit": "s"}}
+    },
+    {
+      "id": 10,
+      "type": "bargauge",
+      "title": "Task Retries and Failures by Task",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 6, "w": 24, "x": 0, "y": 12},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (task_id) (idq_pipeline_task_runs_total{status=\"failed\"})",
+          "legendFormat": "failed:{{task_id}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (task_id) (idq_pipeline_task_retries_total)",
+          "legendFormat": "retries:{{task_id}}"
+        }
+      ]
+    },
+    {
+      "id": 300,
+      "type": "row",
+      "title": "Data Quality & Cleaning",
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 18}
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Validation Runs by Status",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 6, "w": 6, "x": 0, "y": 19},
+      "targets": [{"refId": "A", "expr": "idq_validation_runs_total", "legendFormat": "{{status}}"}]
+    },
+    {
+      "id": 12,
+      "type": "gauge",
+      "title": "Average Quality Score",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 6, "w": 6, "x": 6, "y": 19},
+      "targets": [
+        {"refId": "A", "expr": "idq_validation_quality_score_avg", "legendFormat": "Avg Score"},
+        {"refId": "B", "expr": "idq_validation_quality_score_min", "legendFormat": "Min Score"}
+      ],
+      "fieldConfig": {"defaults": {"min": 0, "max": 100}}
+    },
+    {
+      "id": 13,
+      "type": "stat",
+      "title": "Critical Quality Failures",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 6, "w": 4, "x": 12, "y": 19},
+      "targets": [{"refId": "A", "expr": "idq_validation_critical_failures_total", "legendFormat": "Critical Failures"}]
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Cleaning Statistics (Modified & Removed Rows)",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 6, "w": 8, "x": 16, "y": 19},
+      "targets": [
+        {"refId": "A", "expr": "idq_cleaning_rows_modified_total", "legendFormat": "Rows Modified"},
+        {"refId": "B", "expr": "idq_cleaning_rows_removed_total", "legendFormat": "Rows Removed"},
+        {"refId": "C", "expr": "idq_cleaning_runs_total{status=\"succeeded\"}", "legendFormat": "Succeeded Runs"}
+      ]
+    },
+    {
+      "id": 400,
+      "type": "row",
+      "title": "Anomaly Detection",
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 25}
+    },
+    {
+      "id": 15,
+      "type": "bargauge",
+      "title": "Anomalies by Severity",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 6, "w": 12, "x": 0, "y": 26},
+      "targets": [
+        {"refId": "A", "expr": "sum by (severity) (idq_anomalies_detected_total)", "legendFormat": "{{severity}}"}
+      ]
+    },
+    {
+      "id": 16,
+      "type": "bargauge",
+      "title": "Anomalies by Detection Method",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 6, "w": 12, "x": 12, "y": 26},
+      "targets": [
+        {"refId": "A", "expr": "sum by (method) (idq_anomalies_detected_total)", "legendFormat": "{{method}}"}
+      ]
+    },
+    {
+      "id": 500,
+      "type": "row",
+      "title": "Infrastructure",
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 32}
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "PostgreSQL Active Connections",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 6, "w": 8, "x": 0, "y": 33},
+      "targets": [
+        {"refId": "A", "expr": "sum by (state) (pg_stat_activity_count)", "legendFormat": "{{state}}"}
+      ]
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "PostgreSQL Database Size",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 6, "w": 8, "x": 8, "y": 33},
+      "targets": [
+        {"refId": "A", "expr": "pg_database_size_bytes{datname=~\"idq_app|airflow\"}", "legendFormat": "{{datname}}"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "bytes"}}
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Airflow Scheduler & Executor Metrics",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 6, "w": 8, "x": 16, "y": 33},
+      "targets": [
+        {"refId": "A", "expr": "airflow_executor_open_slots", "legendFormat": "Open Slots"},
+        {"refId": "B", "expr": "airflow_executor_running_tasks", "legendFormat": "Running Tasks"},
+        {"refId": "C", "expr": "airflow_executor_queued_tasks", "legendFormat": "Queued Tasks"},
+        {"refId": "D", "expr": "rate(airflow_scheduler_heartbeat_total[5m])", "legendFormat": "Scheduler Heartbeats/s"}
+      ]
+    }
+  ]
+}

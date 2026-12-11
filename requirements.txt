@@ -1,0 +1,27 @@
+# Phase 1-9 runtime dependencies. Versions verified on 2026-11-27
+# for Python 3.11.6. Later-phase libraries are listed in docs/DEPENDENCIES.md.
+
+streamlit==1.51.0
+sqlalchemy==2.0.44
+alembic==1.16.5
+psycopg[binary]==3.2.13
+pgvector==0.4.1
+pydantic==2.14.4
+pydantic-settings==2.11.0
+bcrypt==4.2.1
+python-dotenv==1.2.4
+requests==2.34.2
+prometheus-client==0.26.0
+pandas==2.3.3
+numpy==2.4.6
+scipy==1.17.1
+scikit-learn==1.8.0
+plotly==6.0.1
+openpyxl==3.1.5
+charset-normalizer==3.5.3
+great-expectations==1.25.0
+sqlglot==26.33.0
+openai==3.60.0
+tiktoken==0.14.0
+reportlab==4.5.1
+boto3==1.44.12

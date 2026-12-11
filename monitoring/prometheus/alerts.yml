@@ -1,0 +1,94 @@
+groups:
+  - name: idq_infrastructure_alerts
+    rules:
+      - alert: IdqPostgresDown
+        expr: (idq_postgres_up == 0) or (up{job="postgres-exporter"} == 0)
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "IDQ PostgreSQL database is unavailable"
+          description: "PostgreSQL health check or postgres-exporter target has been down for at least 1 minute."
+
+      - alert: IdqAirflowDown
+        expr: idq_airflow_up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Apache Airflow API is unavailable"
+          description: "IDQ exporter could not reach the Airflow webserver health endpoint for 2 minutes."
+
+      - alert: IdqAirflowSchedulerUnhealthy
+        expr: idq_airflow_up == 1 and idq_airflow_scheduler_up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Apache Airflow scheduler heartbeat is unhealthy"
+          description: "Airflow webserver is reachable, but the scheduler reports an unhealthy status."
+
+      - alert: IdqMetricsExporterDown
+        expr: up{job="metrics-exporter"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "IDQ Prometheus metrics exporter is down"
+          description: "Prometheus cannot scrape idq-metrics-exporter:9108/metrics."
+
+      - alert: IdqLowStorageSpace
+        expr: (idq_storage_free_bytes / clamp_min(idq_storage_total_bytes, 1)) < 0.15 and idq_storage_total_bytes > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Dataset storage free space below 15%"
+          description: "Configured dataset storage volume has less than 15% free space remaining."
+
+  - name: idq_pipeline_and_quality_alerts
+    rules:
+      - alert: IdqPipelineRunFailed
+        expr: increase(idq_pipeline_runs_total{status="failed"}[15m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "One or more IDQ pipeline runs failed"
+          description: "At least one pipeline run entered the failed state within the last 15 minutes."
+
+      - alert: IdqPipelineTaskRetrying
+        expr: sum(increase(idq_pipeline_task_retries_total[15m])) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "IDQ pipeline task retries detected"
+          description: "Pipeline tasks experienced retry attempts in the last 15 minutes."
+
+      - alert: IdqCriticalQualityFailure
+        expr: increase(idq_validation_critical_failures_total[15m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical data quality validation failure detected"
+          description: "One or more dataset validation runs recorded critical rule failures in the last 15 minutes."
+
+      - alert: IdqHighSeverityAnomaliesSpike
+        expr: sum(increase(idq_anomalies_detected_total{severity=~"high|critical"}[15m])) >= 5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Spike in high/critical dataset anomalies"
+          description: "Five or more high or critical severity anomalies were detected in the last 15 minutes."
+
+      - alert: IdqAuthFailureSpike
+        expr: increase(idq_auth_login_attempts_total{outcome="failed"}[10m]) >= 10
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Authentication failure spike detected"
+          description: "Ten or more failed sign-in attempts occurred within 10 minutes."
